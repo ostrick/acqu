@@ -1,7 +1,7 @@
 ##############################################################################
 ##
 ##  	#events/run	Random seed	#runs
-Number-Throws: 	100000		888888	     	1
+Number-Throws: 	2000000		888888	     	1
 ##
 ##############################################################################
 ##
@@ -57,7 +57,6 @@ Particle: Reaction	0.0		1	0	NULL	 Phase-Space
 Particle: D  1000010020 	0	0	Reaction  NULL
 Particle: D  1000010020	0	0	Reaction  NULL
 #Particle: neutron   2112	0	0	Reaction  NULL
-#Particle: proton   2212		0	0	Reaction  NULL
 #Particle: proton   2212		0	0	Reaction  NULL
 Particle: Pi0      111      1   0    Reaction  Phase-Space
 Particle: Gamma_1         22    0       1       Pi0     NULL

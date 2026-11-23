@@ -31,14 +31,15 @@ Energy-Scale: 1.09
 ##
 ## Energy given by c1 * (E/GeV)^c2 (enable/disable by last parameter).
 #Energy-Resolution: 0.027  0.750  1
-Energy-Resolution: 0.06  0.750  1
+Energy-Resolution: 0.04  0.750  1
 ##
 ## Time given by Gaussian with sigma in ns (enable/disable by last parameter).
 # Time-Resolution:   2.870  1
 Time-Resolution:   3.0  1
 ##
 ## Theta and phi resolutions (deg) to be reported by TA2Particles from CB.
-Theta-Resolution:  2.5
+#Theta-Resolution:  2.5
+Theta-Resolution:  5
 ##
 ## Phi resolution is divided by sin(theta) to give resolution at specific theta.
 Phi-Resolution:    2.0

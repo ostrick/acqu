@@ -55,8 +55,10 @@ Branch:   emwpc         1024
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #ROOT file(s) (GEANT4 output) to be analysed. Add more lines for more files
 #
-TreeFile: /home/ostrick/A2/Simulation/Geant-Out/Geant-4He-pi0-qf.root
-#TreeFile: /home/ostrick/A2/Simulation/Geant-Out/Geant-4He-pi0.root
+#TreeFile: /home/ostrick/A2/Simulation/Geant-Out/Geant-4He-pi0-break.root
+#TreeFile: /home/ostrick/A2/Simulation/Geant-Out/Geant-4He-pi0-qfA2copy1.root
+#TreeFile: /home/ostrick/A2/Simulation/Geant-Out/Geant-4He-pi0-qf150p.root
+TreeFile: /home/ostrick/A2/Simulation/Geant-Out/Geant-4He-pi0A2copy1.root
 
 #
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -1,13 +1,13 @@
 # GoAT ROOT files. Repeat this entry for additional input files.
-#input = /data/2025-07_He/Acqu_CBTagg_32380.root
-#input = /data/2025-07_He/Acqu_CBTagg_32382.root
-#input = /data/2025-07_He/Acqu_CBTagg_32383.root
-#input = /data/2025-07_He/Acqu_CBTagg_32384.root
-#input = /data/2025-07_He/Acqu_CBTagg_32385.root
-#input = /data/2025-07_He/Acqu_CBTagg_32386.root
-#input = /data/2025-07_He/Acqu_CBTagg_32387.root
-#input = /data/2025-07_He/Acqu_CBTagg_32388.root
-#input = /data/2025-07_He/Acqu_CBTagg_32389.root
+input = /rundata/2025-07_He/Acqu_CBTagg_32380.root
+input = /rundata/2025-07_He/Acqu_CBTagg_32382.root
+input = /rundata/2025-07_He/Acqu_CBTagg_32383.root
+input = /rundata/2025-07_He/Acqu_CBTagg_32384.root
+input = /rundata/2025-07_He/Acqu_CBTagg_32385.root
+input = /rundata/2025-07_He/Acqu_CBTagg_32386.root
+input = /rundata/2025-07_He/Acqu_CBTagg_32387.root
+input = /rundata/2025-07_He/Acqu_CBTagg_32388.root
+input = /rundata/2025-07_He/Acqu_CBTagg_32389.root
 
 #input = /rundata/AR_2025_He/Acqu_CBTagg_32330.root
 #input = /rundata/AR_2025_He/Acqu_CBTagg_32331.root
@@ -20,12 +20,7 @@
 #input = /rundata/AR_2025_He/Acqu_CBTagg_32338.root
 #input = /rundata/AR_2025_He/Acqu_CBTagg_32339.root
 
-input = /home/ostrick/A2/Simulation/AcquROOT-Out/Acqu_Geant-4He-pi0-qf.root
-output = Geant-4He-pi0-qf.root
-
-#input = /home/ostrick/A2/Simulation/AcquROOT-Out/Acqu_Geant-4He-pi0.root
-#output = Geant-4He-pi0.root
-
+output = Acqu_32380-32389.root
 
 # One combined output file is produced.
 
@@ -85,10 +80,13 @@ opening_angle_cut_min = 0.0
 opening_angle_cut_max = 180.0
 pi0_mass_cut_min = 0.0
 pi0_mass_cut_max = 400.0
-missing_energy_cut_min = -150.0
+missing_energy_cut_min = -50.0
 missing_energy_cut_max = 150.0
-tagger_channel_cut_min = 27
-tagger_channel_cut_max = 328
-
+#tagger_channel_cut_min = 27
+#tagger_channel_cut_max = 328
+#tagger_channel_cut_min = 47
+#tagger_channel_cut_max = 48
+tagger_channel_cut_min = 88
+tagger_channel_cut_max = 89
 # Set to 0 to disable progress reports.
 progress_interval = 100000
