@@ -1,26 +1,26 @@
 # GoAT ROOT files. Repeat this entry for additional input files.
-input = /rundata/2025-07_He/Acqu_CBTagg_32380.root
-input = /rundata/2025-07_He/Acqu_CBTagg_32382.root
-input = /rundata/2025-07_He/Acqu_CBTagg_32383.root
-input = /rundata/2025-07_He/Acqu_CBTagg_32384.root
-input = /rundata/2025-07_He/Acqu_CBTagg_32385.root
-input = /rundata/2025-07_He/Acqu_CBTagg_32386.root
-input = /rundata/2025-07_He/Acqu_CBTagg_32387.root
-input = /rundata/2025-07_He/Acqu_CBTagg_32388.root
-input = /rundata/2025-07_He/Acqu_CBTagg_32389.root
+#input = /rundata/2025-07_He/Acqu_CBTagg_32380.root
+#input = /rundata/2025-07_He/Acqu_CBTagg_32382.root
+#input = /rundata/2025-07_He/Acqu_CBTagg_32383.root
+#input = /rundata/2025-07_He/Acqu_CBTagg_32384.root
+#input = /rundata/2025-07_He/Acqu_CBTagg_32385.root
+#input = /rundata/2025-07_He/Acqu_CBTagg_32386.root
+#input = /rundata/2025-07_He/Acqu_CBTagg_32387.root
+#input = /rundata/2025-07_He/Acqu_CBTagg_32388.root
+#input = /rundata/2025-07_He/Acqu_CBTagg_32389.root
 
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32330.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32331.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32332.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32333.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32334.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32335.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32336.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32337.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32338.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32339.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32330.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32331.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32332.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32333.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32334.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32335.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32336.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32337.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32338.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32339.root
 
-output = Acqu_32380-32389.root
+output = Acqu_32330-32339.root
 
 # One combined output file is produced.
 
@@ -71,6 +71,9 @@ pi0_mass_hist_max = 250.0
 missing_mass_hist_bins = 400
 missing_mass_hist_min = -400.0
 missing_mass_hist_max = 400.0
+pi0_theta_hist_bins = 180
+pi0_theta_hist_min = 0.0
+pi0_theta_hist_max = 180.0
 pi0_theta_cm_hist_bins = 180
 pi0_theta_cm_hist_min = 0.0
 pi0_theta_cm_hist_max = 180.0
@@ -80,13 +83,17 @@ opening_angle_cut_min = 0.0
 opening_angle_cut_max = 180.0
 pi0_mass_cut_min = 0.0
 pi0_mass_cut_max = 400.0
-missing_energy_cut_min = -50.0
+missing_energy_cut_min = -100.0
 missing_energy_cut_max = 150.0
-#tagger_channel_cut_min = 27
-#tagger_channel_cut_max = 328
+pi0_theta_cut_min = 0.0
+pi0_theta_cut_max = 180.0
+pi0_theta_cm_cut_min = 0.0
+pi0_theta_cm_cut_max = 180.0
+tagger_channel_cut_min = 27
+tagger_channel_cut_max = 328
 #tagger_channel_cut_min = 47
 #tagger_channel_cut_max = 48
-tagger_channel_cut_min = 88
-tagger_channel_cut_max = 89
+#tagger_channel_cut_min = 88
+#tagger_channel_cut_max = 89
 # Set to 0 to disable progress reports.
 progress_interval = 100000

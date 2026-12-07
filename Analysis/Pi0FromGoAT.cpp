@@ -60,12 +60,19 @@ struct Config
   Int_t pi0ThetaCMBins = 0;
   Double_t pi0ThetaCMMin = std::numeric_limits<Double_t>::quiet_NaN();
   Double_t pi0ThetaCMMax = std::numeric_limits<Double_t>::quiet_NaN();
+  Int_t pi0ThetaBins = 0;
+  Double_t pi0ThetaMin = std::numeric_limits<Double_t>::quiet_NaN();
+  Double_t pi0ThetaMax = std::numeric_limits<Double_t>::quiet_NaN();
   Double_t openingAngleCutMin = std::numeric_limits<Double_t>::quiet_NaN();
   Double_t openingAngleCutMax = std::numeric_limits<Double_t>::quiet_NaN();
   Double_t pi0MassCutMin = std::numeric_limits<Double_t>::quiet_NaN();
   Double_t pi0MassCutMax = std::numeric_limits<Double_t>::quiet_NaN();
   Double_t missingEnergyCutMin = std::numeric_limits<Double_t>::quiet_NaN();
   Double_t missingEnergyCutMax = std::numeric_limits<Double_t>::quiet_NaN();
+  Double_t pi0ThetaCutMin = std::numeric_limits<Double_t>::quiet_NaN();
+  Double_t pi0ThetaCutMax = std::numeric_limits<Double_t>::quiet_NaN();
+  Double_t pi0ThetaCMCutMin = std::numeric_limits<Double_t>::quiet_NaN();
+  Double_t pi0ThetaCMCutMax = std::numeric_limits<Double_t>::quiet_NaN();
   Int_t taggerChannelCutMin = -1;
   Int_t taggerChannelCutMax = -1;
   Long64_t progressInterval = 100000;
@@ -191,6 +198,12 @@ Config ReadConfig(const std::string& fileName)
         config.pi0ThetaCMMin = ParseDouble(value, key, lineNumber);
       else if(key == "pi0_theta_cm_hist_max")
         config.pi0ThetaCMMax = ParseDouble(value, key, lineNumber);
+      else if(key == "pi0_theta_hist_bins")
+        config.pi0ThetaBins = ParseInt(value, key, lineNumber);
+      else if(key == "pi0_theta_hist_min")
+        config.pi0ThetaMin = ParseDouble(value, key, lineNumber);
+      else if(key == "pi0_theta_hist_max")
+        config.pi0ThetaMax = ParseDouble(value, key, lineNumber);
       else if(key == "opening_angle_cut_min")
         config.openingAngleCutMin = ParseDouble(value, key, lineNumber);
       else if(key == "opening_angle_cut_max")
@@ -203,6 +216,14 @@ Config ReadConfig(const std::string& fileName)
         config.missingEnergyCutMin = ParseDouble(value, key, lineNumber);
       else if(key == "missing_energy_cut_max")
         config.missingEnergyCutMax = ParseDouble(value, key, lineNumber);
+      else if(key == "pi0_theta_cut_min")
+        config.pi0ThetaCutMin = ParseDouble(value, key, lineNumber);
+      else if(key == "pi0_theta_cut_max")
+        config.pi0ThetaCutMax = ParseDouble(value, key, lineNumber);
+      else if(key == "pi0_theta_cm_cut_min")
+        config.pi0ThetaCMCutMin = ParseDouble(value, key, lineNumber);
+      else if(key == "pi0_theta_cm_cut_max")
+        config.pi0ThetaCMCutMax = ParseDouble(value, key, lineNumber);
       else if(key == "tagger_channel_cut_min")
         config.taggerChannelCutMin = ParseInt(value, key, lineNumber);
       else if(key == "tagger_channel_cut_max")
@@ -251,12 +272,18 @@ Config ReadConfig(const std::string& fileName)
   requireFinite(config.missingMassMax, "missing_mass_hist_max");
   requireFinite(config.pi0ThetaCMMin, "pi0_theta_cm_hist_min");
   requireFinite(config.pi0ThetaCMMax, "pi0_theta_cm_hist_max");
+  requireFinite(config.pi0ThetaMin, "pi0_theta_hist_min");
+  requireFinite(config.pi0ThetaMax, "pi0_theta_hist_max");
   requireFinite(config.openingAngleCutMin, "opening_angle_cut_min");
   requireFinite(config.openingAngleCutMax, "opening_angle_cut_max");
   requireFinite(config.pi0MassCutMin, "pi0_mass_cut_min");
   requireFinite(config.pi0MassCutMax, "pi0_mass_cut_max");
   requireFinite(config.missingEnergyCutMin, "missing_energy_cut_min");
   requireFinite(config.missingEnergyCutMax, "missing_energy_cut_max");
+  requireFinite(config.pi0ThetaCutMin, "pi0_theta_cut_min");
+  requireFinite(config.pi0ThetaCutMax, "pi0_theta_cut_max");
+  requireFinite(config.pi0ThetaCMCutMin, "pi0_theta_cm_cut_min");
+  requireFinite(config.pi0ThetaCMCutMax, "pi0_theta_cm_cut_max");
 
   if(config.targetMass <= 0.0)
     throw std::runtime_error("target_mass must be positive");
@@ -283,12 +310,18 @@ Config ReadConfig(const std::string& fileName)
     throw std::runtime_error("invalid missing-mass histogram binning");
   if(config.pi0ThetaCMBins <= 0 || config.pi0ThetaCMMin >= config.pi0ThetaCMMax)
     throw std::runtime_error("invalid pi0-theta-CM histogram binning");
+  if(config.pi0ThetaBins <= 0 || config.pi0ThetaMin >= config.pi0ThetaMax)
+    throw std::runtime_error("invalid pi0-theta histogram binning");
   if(config.openingAngleCutMin > config.openingAngleCutMax)
     throw std::runtime_error("opening_angle_cut_min must not exceed max");
   if(config.pi0MassCutMin > config.pi0MassCutMax)
     throw std::runtime_error("pi0_mass_cut_min must not exceed max");
   if(config.missingEnergyCutMin > config.missingEnergyCutMax)
     throw std::runtime_error("missing_energy_cut_min must not exceed max");
+  if(config.pi0ThetaCutMin > config.pi0ThetaCutMax)
+    throw std::runtime_error("pi0_theta_cut_min must not exceed max");
+  if(config.pi0ThetaCMCutMin > config.pi0ThetaCMCutMax)
+    throw std::runtime_error("pi0_theta_cm_cut_min must not exceed max");
   if(config.taggerChannelCutMin < 0 ||
      config.taggerChannelCutMin > config.taggerChannelCutMax)
     throw std::runtime_error("invalid tagger-channel cut");
@@ -399,12 +432,14 @@ struct Histograms
   TH1D openingAngle;
   TH1D pi0Mass;
   TH1D missingMass;
+  TH1D pi0Theta;
   TH1D pi0ThetaCM;
   TH2D coincidenceTimeByTaggerChannel;
   TH2D missingEnergyByTaggerChannel;
   TH2D openingAngleByTaggerChannel;
   TH2D pi0MassByTaggerChannel;
   TH2D missingMassByTaggerChannel;
+  TH2D pi0ThetaByTaggerChannel;
   TH2D pi0ThetaCMByTaggerChannel;
 
   Histograms(const Config& config, Int_t taggerChannels)
@@ -421,6 +456,8 @@ struct Histograms
               config.pi0MassBins, config.pi0MassHistMin, config.pi0MassHistMax),
       missingMass("missingMass", "Missing mass, prompt-random;M_{miss}-M_{target} [MeV];Counts",
                   config.missingMassBins, config.missingMassMin, config.missingMassMax),
+      pi0Theta("pi0Theta", "Pi0 lab angle, prompt-random;#theta_{#pi^{0}} [deg];Counts",
+               config.pi0ThetaBins, config.pi0ThetaMin, config.pi0ThetaMax),
       pi0ThetaCM("pi0ThetaCM", "Pi0 CM angle, prompt-random;#theta_{#pi^{0}}^{CM} [deg];Counts",
                  config.pi0ThetaCMBins, config.pi0ThetaCMMin, config.pi0ThetaCMMax),
       coincidenceTimeByTaggerChannel("coincidenceTimeByTaggerChannel", "Pi0-tagger coincidence time by tagger channel;Tagger channel;Coincidence time [ns]",
@@ -443,6 +480,10 @@ struct Histograms
                  taggerChannels, -0.5, taggerChannels - 0.5,
                  std::max(1, config.missingMassBins / 10),
                  config.missingMassMin, config.missingMassMax),
+      pi0ThetaByTaggerChannel("pi0ThetaByTaggerChannel", "Pi0 lab angle by tagger channel, prompt-random;Tagger channel;#theta_{#pi^{0}} [deg]",
+                 taggerChannels, -0.5, taggerChannels - 0.5,
+                 std::max(1, config.pi0ThetaBins / 10),
+                 config.pi0ThetaMin, config.pi0ThetaMax),
       pi0ThetaCMByTaggerChannel("pi0ThetaCMByTaggerChannel", "Pi0 CM angle by tagger channel, prompt-random;Tagger channel;#theta_{#pi^{0}}^{CM} [deg]",
                  taggerChannels, -0.5, taggerChannels - 0.5,
                  std::max(1, config.pi0ThetaCMBins / 10),
@@ -453,18 +494,20 @@ struct Histograms
     openingAngle.Sumw2();
     pi0Mass.Sumw2();
     missingMass.Sumw2();
+    pi0Theta.Sumw2();
     pi0ThetaCM.Sumw2();
     coincidenceTimeByTaggerChannel.Sumw2();
     missingEnergyByTaggerChannel.Sumw2();
     openingAngleByTaggerChannel.Sumw2();
     pi0MassByTaggerChannel.Sumw2();
     missingMassByTaggerChannel.Sumw2();
+    pi0ThetaByTaggerChannel.Sumw2();
     pi0ThetaCMByTaggerChannel.Sumw2();
   }
 
   void Fill(Double_t coincidenceTime, Double_t missingEnergy,
             Double_t openingAngle, Double_t pi0Mass,
-            Double_t missingMass, Double_t pi0ThetaCM,
+            Double_t missingMass, Double_t pi0Theta, Double_t pi0ThetaCM,
             Int_t taggedChannel, Int_t timingClass, Double_t timingWeight)
   {
     this->coincidenceTime.Fill(coincidenceTime);
@@ -477,11 +520,13 @@ struct Histograms
     this->openingAngle.Fill(openingAngle, timingWeight);
     this->pi0Mass.Fill(pi0Mass, timingWeight);
     this->missingMass.Fill(missingMass, timingWeight);
+    this->pi0Theta.Fill(pi0Theta, timingWeight);
     this->pi0ThetaCM.Fill(pi0ThetaCM, timingWeight);
     missingEnergyByTaggerChannel.Fill(taggedChannel, missingEnergy, timingWeight);
     openingAngleByTaggerChannel.Fill(taggedChannel, openingAngle, timingWeight);
     pi0MassByTaggerChannel.Fill(taggedChannel, pi0Mass, timingWeight);
     missingMassByTaggerChannel.Fill(taggedChannel, missingMass, timingWeight);
+    pi0ThetaByTaggerChannel.Fill(taggedChannel, pi0Theta, timingWeight);
     pi0ThetaCMByTaggerChannel.Fill(taggedChannel, pi0ThetaCM, timingWeight);
   }
 
@@ -492,12 +537,14 @@ struct Histograms
     openingAngle.Write();
     pi0Mass.Write();
     missingMass.Write();
+    pi0Theta.Write();
     pi0ThetaCM.Write();
     coincidenceTimeByTaggerChannel.Write();
     missingEnergyByTaggerChannel.Write();
     openingAngleByTaggerChannel.Write();
     pi0MassByTaggerChannel.Write();
     missingMassByTaggerChannel.Write();
+    pi0ThetaByTaggerChannel.Write();
     pi0ThetaCMByTaggerChannel.Write();
   }
 };
@@ -821,6 +868,11 @@ int ProcessFile(const Config& config, Int_t fileIndex, TTree& outputTree,
                                        config.targetMass, config.pi0Mass,
                                        missingEnergy, pi0ThetaCM))
               continue;
+            if(!InWindow(out.pi0Theta[pi0], config.pi0ThetaCutMin,
+                         config.pi0ThetaCutMax) ||
+               !InWindow(pi0ThetaCM, config.pi0ThetaCMCutMin,
+                          config.pi0ThetaCMCutMax))
+              continue;
             if(!InWindow(missingEnergy, config.missingEnergyCutMin,
                          config.missingEnergyCutMax))
               continue;
@@ -846,7 +898,8 @@ int ProcessFile(const Config& config, Int_t fileIndex, TTree& outputTree,
             out.pi0LabEnergy.push_back(pi0LabEnergy);
             out.minimumOpeningAngle.push_back(minimumOpeningAngle);
             histograms.Fill(coincidence, missingEnergy, openingAngle,
-                            out.pi0Mass[pi0], missingMass, pi0ThetaCM,
+                            out.pi0Mass[pi0], missingMass, out.pi0Theta[pi0],
+                            pi0ThetaCM,
                             out.taggedChannel[tag],
                             classification, weight);
           }
