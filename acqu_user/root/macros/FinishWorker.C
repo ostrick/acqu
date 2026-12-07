@@ -30,7 +30,9 @@ void Finish(TString sDir = "")
   f.Close();
   cout << "All histograms saved to " << sFile << endl;
 
-  gSystem->Exit(0);
+  // Return to TA2DataManager::Finish().  The caller must remain in control so
+  // that it can invoke Finish() on child objects, in particular TA2GoAT,
+  // which explicitly writes and closes its output trees and ROOT file.
 
 }
 

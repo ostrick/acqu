@@ -1,73 +1,216 @@
 ##############################################################################
+## AcquMC configuration for coherent neutral-pion photoproduction:
 ##
-##  	#events/run	Random seed	#runs
-Number-Throws: 	2000000		888888	     	1
+##     gamma + 4He -> pi0 + 4He, followed by pi0 -> gamma gamma.
 ##
+## Configuration keys are dispatched by kMCcmd in TMCGenerator.cc.  Energies,
+## momenta, and masses are in GeV; positions and target dimensions are in cm;
+## angles are in radians unless `Use-Degrees:` is enabled (it is not enabled
+## here).  Lines beginning with `#` are comments and have no effect.
 ##############################################################################
+
+## Generate 2,000,000 attempted events in one output run.
+## Parsed by TMCGenerator::SetConfig(EMCNThrow) as:
+##     number of throws, requested random seed, number of runs.
+## TMCGenerator::Generate() calls GEvent() this many times per run.  A throw
+## that is kinematically impossible is rejected and is not written, so the
+## output can contain fewer than 2,000,000 entries.
 ##
-## Baryon resonances
-##
-##		Name	PDG code
-#Resonance:	P33	2214
-#Resonance:	Del0	2114
-##		Name	Peak Mass(GeV)	Width(GeV)
-## Resonance:	Dstar	2.380		2.2
-##
+## IMPORTANT reproducibility issue (verified in the current code): `888888` is
+## copied to fSeed but is never passed to fRand->SetSeed().  The TRandom object
+## was already constructed in TMCGenerator with MainAcquMC's default seed
+## 999999.  Thus changing this field currently does not change the event stream.
+## If fNrun is greater than one, output names receive `_0`, `_1`, ... suffixes;
+## the random stream continues and is not reset between runs.
+Number-Throws:  2000000  888888  1
+
 ##############################################################################
-##
-## Beam parameters
-##
-##	PDG/M		Source x,y,z (cm)
-Beam: 	22 		0.0 0.0 -500.
-#
-#P-Distr: Beam T-Dist      Uniform  0.642000 0.644000  2
-P-Distr: Beam T-Dist	1/x					0.134 0.800 222
-P-Distr: Beam Cos(Theta)  Uniform  0.999999999 1.0    2
-P-Distr: Beam Phi-Dist    Uniform  0.0 0.000001       2
-#
-##
-## Beam Kinetic Energy	Form					min max  #pts
-##P-Distr: Beam T-Dist	Uniform					0.211 0.213 2
-##P-Distr: Beam T-Dist	1/x					0.080 0.200 280
-#P-Distr: Beam T-Dist	1/x*TMath::BreitWigner(x,0.294,0.12)	0.135 0.185 250
-##
-## Beam Angle              Form                                 min max   #pts
-##P-Distr: Beam Cos(Theta)   TMath::Gaus(x,1.0,0.000001)     0.9999975 1.0  2000
-##
+## Optional broad resonances (all disabled in this configuration).
+## Parsed by TMCGenerator::SetConfig(EMCResonance) and stored as
+## TMCResonance templates.  A later `Particle:` line can instantiate one by
+## referring to its resonance name/identifier.
 ##############################################################################
-##
-## Target parameters
-##
-##		PDG/M		Radius	Length	Center (x,y,z)
-Target:		1000020040		2.5	5.0	0.0 0.0 0.0
-#Target:		1000020040		0.01 0.01 0.0 0.0 0.0
-##2212(proton)
-##2112(neutron)
-##1000020040 (4He)
+
+## Disabled: define `P33` from PDG 2214 (Delta+).
+#Resonance: P33  2214
+
+## Disabled: define `Del0` from PDG 2114 (Delta0).
+#Resonance: Del0  2114
+
+## Disabled: define a custom particle named `Dstar` with mass 2.380 GeV and
+## Breit-Wigner width 2.2 GeV.  The parser interprets the fields as
+## `name mass width [low high]`, despite the old header saying peak mass/width.
+## A width of 2.2 GeV is exceptionally broad and is likely a stale or erroneous
+## example; it has no effect while commented.
+#Resonance: Dstar  2.380  2.2
+
 ##############################################################################
-##
-## Reaction parameters
-##
-## Intermediate state
-##     		Name	PDG/M		Decay	Track	Parent	Opt
-Particle: Reaction	0.0		1	0	NULL	 Phase-Space
-##
-## Reaction particles
-##
-#Particle: 	QN	2112   		1	0	Reaction NULL
-#P-Distr: 	QN P-Dist x*x*TMath::Gaus(x,0.0,0.045) 0.0 0.5 5000
-#Particle: 	N	0.938		0	0	Reaction NULL
-#
-Particle: Pi0		111		1	0	Reaction  Phase-Space
-Particle: alpha	1000020040	0	0	Reaction  NULL
-#Particle: Pi0bis	111		1	0	QN	NULL
-##
-Particle: Gamma_1	  22	0	1	Pi0	NULL
-Particle: Gamma_2	  22	0	1	Pi0	NULL
-##
-#Particle: Gamma_1_b	  22	0	1	Pi0bis	NULL
-#Particle: Gamma_2_b	  22	0	1	Pi0bis	NULL
+## Incident photon beam
 ##############################################################################
+
+## `Beam:` fields: PDG code (or mass/name), source x, y, z in cm.
+## PDG 22 selects a massless photon.  TMCGenerator::ParseBeam() constructs the
+## Beam TMCParticle and stores the source at (0,0,-500) cm.  GEvent() propagates
+## a sampled ray from this point to a random interaction point in the target.
+Beam:  22  0.0  0.0  -500.0
+
+## Disabled alternative: nearly monoenergetic 642--644 MeV photons.
+## `P-Distr:` is parsed by TMCGenerator::InitParticleDist().  `T-Dist` means
+## kinetic energy; for a photon this is also its total energy.  `Uniform` does
+## not create a histogram: it stores the limits and samples fRand uniformly.
+#P-Distr: Beam  T-Dist  Uniform  0.642000  0.644000  2
+
+## Active bremsstrahlung-like photon spectrum dN/dE proportional to 1/E from
+## 134 to 800 MeV.  The last value requests 222 sampling points.  The parser
+## evaluates the ROOT TF1 expression `1/x` on those points, stores it in a TH1D,
+## and TMCParticle::Energy() samples it with TH1::GetRandom().
 ##
+## The lower limit is below the coherent pi0-production threshold,
+## E_gamma,thr = m_pi0 + m_pi0^2/(2 m_4He) ~= 0.1374 GeV.  Gen2Decay() rejects
+## those sub-threshold throws.  This explains why a nominal two-million-throw
+## run can contain only about 1.97 million saved events.
+P-Distr: Beam  T-Dist  1/x  0.134  0.800  222
+
+## Sample cos(theta_gamma) uniformly in [0.999999999, 1].
+## TMCParticle::CosTheta() uses this range directly; it corresponds to a maximum
+## polar angle of about 4.47e-5 rad (0.00256 degrees), i.e. an almost parallel
+## +z beam.  GEvent() converts it to beam direction cosines and rejects a ray if
+## its interaction point would be outside the target radius.
+P-Distr: Beam  Cos(Theta)  Uniform  0.999999999  1.0  2
+
+## Sample the photon azimuth uniformly from 0 to 1e-6 rad.  This fixes the tiny
+## angular spread almost entirely in the +x direction; it is not an azimuthally
+## symmetric divergence.  For a symmetric cone use 0 to 2*pi, or use exactly
+## zero polar angle if a pencil beam is intended.
+P-Distr: Beam  Phi-Dist  Uniform  0.0  0.000001  2
+
+## Disabled alternative: uniform 211--213 MeV beam-energy bin.
+## Do not enable more than one `Beam T-Dist` line: the last parsed distribution
+## replaces the pointer used for sampling.
+##P-Distr: Beam  T-Dist  Uniform  0.211  0.213  2
+
+## Disabled alternative: a 1/E spectrum from 80 to 200 MeV, tabulated at 280
+## points.  Its lower part would also be below the reaction threshold.
+##P-Distr: Beam  T-Dist  1/x  0.080  0.200  280
+
+## Disabled alternative: 1/E times ROOT's Breit-Wigner function, centred at
+## 294 MeV with width 120 MeV, restricted to 135--185 MeV and tabulated at 250
+## points.  It is an ad-hoc sampling density, not a complete reaction model.
+#P-Distr: Beam  T-Dist  1/x*TMath::BreitWigner(x,0.294,0.12)  0.135  0.185  250
+
+## Disabled alternative angular density: a narrow Gaussian in cos(theta).
+## Because `Use-Degrees:` is absent, the variable remains cos(theta), not an
+## angle in degrees.  ROOT evaluates this expression into a TH1D for sampling.
+##P-Distr: Beam  Cos(Theta)  TMath::Gaus(x,1.0,0.000001)  0.9999975  1.0  2000
+
+##############################################################################
+## 4He target
+##############################################################################
+
+## `Target:` fields: PDG code (or mass/name), radius, full length, centre x/y/z.
+## PDG ion code 1000020040 selects 4He; GetIonMass() assigns 3.727417 GeV.
+## TMCGenerator::ParseTarget() creates a stationary target four-vector and a
+## cylinder of radius 2.5 cm, length 5.0 cm, centred at the origin.  GEvent()
+## samples the interaction distance uniformly along the beam between z=-2.5
+## and +2.5 cm and checks that the ray remains within the 2.5 cm radius.
+Target:  1000020040  2.5  5.0  0.0  0.0  0.0
+
+## Disabled point-like-target approximation: radius and length 0.01 cm.
+#Target:  1000020040  0.01  0.01  0.0  0.0  0.0
+
+## Useful PDG identifiers for alternative target/particle definitions:
+## 2212 = proton, 2112 = neutron, 1000020040 = 4He.
+
+##############################################################################
+## Reaction graph
+##
+## `Particle:` fields are:
+##     unique name, PDG code or mass, decay flag, track/output flag,
+##     parent name, decay mode.
+##
+## TMCGenerator::ParseParticle() constructs each TMCParticle, links it to its
+## parent, and records the decay mode.  `Phase-Space` selects unweighted phase
+## space.  `NULL` is not a special decay algorithm: Map2Key returns the default,
+## which also falls through to phase space; for a stable particle with no
+## daughters the decay mode is irrelevant.  Parent names are order-dependent:
+## a parent must have been declared earlier.
+##
+## Code caveat: for ordinary reaction particles, generation follows the actual
+## daughter list and does not consult the decay flag.  `IsDecay()` is checked
+## only for the special case of a decaying beam.  Thus the flag documents intent
+## here, while parent-child links determine whether Pi0 is recursively decayed.
+##############################################################################
+
+## Synthetic reaction parent.  The literal mass 0.0 only creates a placeholder;
+## GEvent() overwrites its four-vector with p_gamma + p_target for every event.
+## Decay=1 records the intended role, Track=0 excludes the placeholder from
+## output, and parent `NULL` makes it the root because no particle with that
+## name exists.
+## Its two-body `Phase-Space` decay produces pi0 + 4He isotropically in their
+## centre-of-mass frame; no measured angular distribution or matrix element is
+## applied.  Therefore this sample is phase-space MC, not cross-section MC.
+Particle: Reaction  0.0  1  0  NULL  Phase-Space
+
+## Disabled quasi-free template: a neutron named QN as a reaction daughter.
+## Decay=1 records intended instability; Track=0 would omit QN from the ntuple.
+#Particle: QN  2112  1  0  Reaction  NULL
+
+## Disabled Fermi-momentum model for QN.  `P-Dist` samples |p| in GeV/c with
+## radial density p^2 exp[-p^2/(2*0.045^2)] from 0 to 0.5 GeV/c, tabulated at
+## 5000 points.  It is inactive because QN and this line are commented.
+#P-Distr: QN  P-Dist  x*x*TMath::Gaus(x,0.0,0.045)  0.0  0.5  5000
+
+## Disabled custom-mass particle N (0.938 GeV), stable, untracked, and attached
+## directly to Reaction.  The QN/N/Pi0bis block is an incomplete historical
+## template; do not uncomment individual lines without redefining the complete
+## reaction tree and checking energy-momentum conservation.
+#Particle: N  0.938  0  0  Reaction  NULL
+
+## Produced neutral pion (PDG 111, mass from ROOT's PDG table).  It is a daughter
+## of Reaction and is not itself written to the ntuple.  Its two declared photon
+## daughters cause the recursive decay; the `Phase-Space` mode makes
+## pi0 -> gamma gamma isotropic in the pi0 rest frame because no daughter
+## angular distribution is supplied.
+Particle: Pi0  111  1  0  Reaction  Phase-Space
+
+## Recoiling intact 4He nucleus.  It is a stable Reaction daughter.  Track=0 is
+## important: the recoil alpha four-vector is generated for conservation laws
+## but omitted from `Ntuple-Output`.  Set Track=1 if transport or later analysis
+## requires the recoil nucleus in the output file.
+Particle: alpha  1000020040  0  0  Reaction  NULL
+
+## Disabled second pi0 attached to QN; part of the inactive quasi-free template.
+#Particle: Pi0bis  111  1  0  QN  NULL
+
+## First photon from pi0 decay.  It is stable (Decay=0) and Track=1, so it is
+## written to the ntuple.  Parent `Pi0` links it to that decay.  With no explicit
+## distribution, the first photon samples uniform cos(theta) and phi; the second
+## photon is back-to-back in the pi0 rest frame.
+Particle: Gamma_1  22  0  1  Pi0  NULL
+
+## Second photon from pi0 decay.  It is also stable and written.  Together these
+## two Track=1 lines are why the output contains only two final-state particles,
+## both photons, even though the generated reaction also contains pi0 and 4He.
+Particle: Gamma_2  22  0  1  Pi0  NULL
+
+## Disabled photons from the disabled Pi0bis branch.
+#Particle: Gamma_1_b  22  0  1  Pi0bis  NULL
+#Particle: Gamma_2_b  22  0  1  Pi0bis  NULL
+
+##############################################################################
+## Output
+##############################################################################
+
+## Disabled alternative ROOT tree writer.  If enabled, `Tree-Output` creates a
+## `Reaction_Kinematics` TTree containing setup metadata plus the vertex, beam
+## four-vector, and four-vectors of all Track=1 particles.
 ##Tree-Output: ./MC-Tree
+
+## Active ROOT TNtuple writer.  TMCGenerator::InitNtuple() appends `.root` and
+## creates tree `h1`.  SaveNtuple() stores the vertex (cm); beam direction
+## cosines, momentum magnitude, and total energy (GeV); then the same kinematic
+## quantities for Gamma_1 and Gamma_2.  With one run the exact output is
+## `/home/ostrick/Work/AcquMC/AcquMC-Output/4He-pi0.root`.
+## The absolute path is machine-specific and the directory must already exist;
+## use a workspace-relative path for a portable/reproducible configuration.
 Ntuple-Output: /home/ostrick/Work/AcquMC/AcquMC-Output/4He-pi0
