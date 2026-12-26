@@ -1,7 +1,7 @@
 ##############################################################################
 ##
 ##  	#events/run	Random seed	#runs
-Number-Throws: 	10000	888888	     	1
+Number-Throws: 	5000000	888888	     	1
 ##
 ##############################################################################
 ##
@@ -21,7 +21,7 @@ Number-Throws: 	10000	888888	     	1
 Beam: 	22 		0.0 0.0 -500.
 #
 ## Beam Kinetic Energy	Form					min max  #pts
-P-Distr: Beam T-Dist      Uniform  0.7 0.71  2
+P-Distr: Beam T-Dist      Uniform  0.134 0.800  222
 #P-Distr: Beam T-Dist	1/x					0.134 0.800 222
 ##P-Distr: Beam T-Dist	1/x					0.080 0.200 280
 #P-Distr: Beam T-Dist	1/x*TMath::BreitWigner(x,0.294,0.12)	0.135 0.185 250
@@ -52,13 +52,13 @@ Particle: Reaction	0.0		1	0	NULL	 Quasi-Free
 ##
 ## QP is the intermediate gamma-neutron system. It must be the first
 ## daughter of Reaction; the 3He spectator must be the second one.
-Particle:       QP      2112            1       0       Reaction Phase-Space
+Particle:       QP      2112       1       0       Reaction Phase-Space
 P-Distr:        QP P-Dist x*x*TMath::Gaus(x,0.0,0.080) 0.0 0.5 5000
 ## Elementary quasi-free reaction gamma n -> pi0 n
 Particle: Pi0		111		1	0	QP  Phase-Space
-Particle:       Neutron     2112            0       1       QP NULL
+Particle:       Neutron     2112            0       0       QP NULL
 ##
-Particle:       Spectator       1000020030      0       1       Reaction NULL
+Particle:       Spectator       1000020030      0       0       Reaction NULL
 ##
 ##
 Particle: Gamma_1	  22	0	1	Pi0	NULL
