@@ -1,15 +1,15 @@
 input = /rundata/AR_2025_He/Acqu_CBTagg_32330.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32331.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32332.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32333.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32334.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32335.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32336.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32337.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32338.root
-#input = /rundata/AR_2025_He/Acqu_CBTagg_32339.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32331.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32332.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32333.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32334.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32335.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32336.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32337.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32338.root
+input = /rundata/AR_2025_He/Acqu_CBTagg_32339.root
 
-#output = Acqu_32330-32339.root
+output = Analyze_32330-32339.root
 
 
 
@@ -79,8 +79,6 @@ pi0_theta_cm_cut_min = 0.0
 pi0_theta_cm_cut_max = 180.0
 tagger_channel_cut_min = 27
 tagger_channel_cut_max = 328
-tagger_channel_cut_min = 47
-tagger_channel_cut_max = 48
 #tagger_channel_cut_min = 88
 #tagger_channel_cut_max = 89
 # Set to 0 to disable progress reports.
