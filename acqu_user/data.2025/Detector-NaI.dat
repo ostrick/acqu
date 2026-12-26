@@ -23,7 +23,7 @@ Size:	720	1	1	1
 ## Global energy scale parameter, uncomment if desired
 ########################################################################
 ##
-Energy-Scale: 1.09
+## Energy-Scale: 1.09
 ##
 ########################################################################
 ## Resolutions for MC smearing, not used in real data analysis

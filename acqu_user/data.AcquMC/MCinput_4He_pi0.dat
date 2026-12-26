@@ -22,7 +22,7 @@
 ## 999999.  Thus changing this field currently does not change the event stream.
 ## If fNrun is greater than one, output names receive `_0`, `_1`, ... suffixes;
 ## the random stream continues and is not reset between runs.
-Number-Throws:  2000000  888888  1
+Number-Throws:  5000000  888888  1
 
 ##############################################################################
 ## Optional broad resonances (all disabled in this configuration).
@@ -59,6 +59,7 @@ Beam:  22  0.0  0.0  -500.0
 ## kinetic energy; for a photon this is also its total energy.  `Uniform` does
 ## not create a histogram: it stores the limits and samples fRand uniformly.
 #P-Distr: Beam  T-Dist  Uniform  0.642000  0.644000  2
+P-Distr: Beam T-Dist      Uniform  0.134 0.800  222
 
 ## Active bremsstrahlung-like photon spectrum dN/dE proportional to 1/E from
 ## 134 to 800 MeV.  The last value requests 222 sampling points.  The parser
@@ -69,29 +70,21 @@ Beam:  22  0.0  0.0  -500.0
 ## E_gamma,thr = m_pi0 + m_pi0^2/(2 m_4He) ~= 0.1374 GeV.  Gen2Decay() rejects
 ## those sub-threshold throws.  This explains why a nominal two-million-throw
 ## run can contain only about 1.97 million saved events.
-P-Distr: Beam  T-Dist  1/x  0.134  0.800  222
+## P-Distr: Beam  T-Dist  1/x  0.134  0.800  222
 
 ## Sample cos(theta_gamma) uniformly in [0.999999999, 1].
 ## TMCParticle::CosTheta() uses this range directly; it corresponds to a maximum
 ## polar angle of about 4.47e-5 rad (0.00256 degrees), i.e. an almost parallel
 ## +z beam.  GEvent() converts it to beam direction cosines and rejects a ray if
 ## its interaction point would be outside the target radius.
-P-Distr: Beam  Cos(Theta)  Uniform  0.999999999  1.0  2
+##P-Distr: Beam  Cos(Theta)  Uniform  0.999999999  1.0  2
+P-Distr: Beam Cos(Theta)   TMath::Gaus(x,1.0,0.000001)  0.9999975 1.0  200
 
 ## Sample the photon azimuth uniformly from 0 to 1e-6 rad.  This fixes the tiny
 ## angular spread almost entirely in the +x direction; it is not an azimuthally
 ## symmetric divergence.  For a symmetric cone use 0 to 2*pi, or use exactly
 ## zero polar angle if a pencil beam is intended.
-P-Distr: Beam  Phi-Dist  Uniform  0.0  0.000001  2
-
-## Disabled alternative: uniform 211--213 MeV beam-energy bin.
-## Do not enable more than one `Beam T-Dist` line: the last parsed distribution
-## replaces the pointer used for sampling.
-##P-Distr: Beam  T-Dist  Uniform  0.211  0.213  2
-
-## Disabled alternative: a 1/E spectrum from 80 to 200 MeV, tabulated at 280
-## points.  Its lower part would also be below the reaction threshold.
-##P-Distr: Beam  T-Dist  1/x  0.080  0.200  280
+##P-Distr: Beam  Phi-Dist  Uniform  0.0  0.000001  2
 
 ## Disabled alternative: 1/E times ROOT's Breit-Wigner function, centred at
 ## 294 MeV with width 120 MeV, restricted to 135--185 MeV and tabulated at 250
@@ -179,9 +172,6 @@ Particle: Pi0  111  1  0  Reaction  Phase-Space
 ## requires the recoil nucleus in the output file.
 Particle: alpha  1000020040  0  0  Reaction  NULL
 
-## Disabled second pi0 attached to QN; part of the inactive quasi-free template.
-#Particle: Pi0bis  111  1  0  QN  NULL
-
 ## First photon from pi0 decay.  It is stable (Decay=0) and Track=1, so it is
 ## written to the ntuple.  Parent `Pi0` links it to that decay.  With no explicit
 ## distribution, the first photon samples uniform cos(theta) and phi; the second
@@ -192,10 +182,6 @@ Particle: Gamma_1  22  0  1  Pi0  NULL
 ## two Track=1 lines are why the output contains only two final-state particles,
 ## both photons, even though the generated reaction also contains pi0 and 4He.
 Particle: Gamma_2  22  0  1  Pi0  NULL
-
-## Disabled photons from the disabled Pi0bis branch.
-#Particle: Gamma_1_b  22  0  1  Pi0bis  NULL
-#Particle: Gamma_2_b  22  0  1  Pi0bis  NULL
 
 ##############################################################################
 ## Output
